@@ -65,7 +65,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.2"
 
 # S3-compatible object storage for Active Storage, used to reach Cloudflare R2.
 gem "aws-sdk-s3", "~> 1.245"
