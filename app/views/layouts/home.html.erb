@@ -12,7 +12,7 @@
     <%= stylesheet_link_tag "components/misc" %>
     <%= stylesheet_link_tag "components/buttons" %>
     <%= stylesheet_link_tag "components/animation.css" %>
-    <%= stylesheet_link_tag "components/layouts/theme.css" %>
+    <%= stylesheet_link_tag "components/layouts/theme.css", "data-turbo-track": "reload" %>
 
     <style>
       * { box-sizing: border-box; }
@@ -249,6 +249,7 @@
     </style>
 
     <%= yield :head %>
+    <%= stylesheet_link_tag "components/notebook", "data-turbo-track": "reload" %>
   </head>
 
   <body class="<%= @nav.present? ? 'has-nav' : '' %>">

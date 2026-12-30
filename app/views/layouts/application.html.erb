@@ -53,12 +53,14 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Patrick+Hand&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
+    <%= stylesheet_link_tag "components/layouts/theme", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "components/layouts/application" %>
+    <%= stylesheet_link_tag "components/notebook", "data-turbo-track": "reload" %>
   </head>
 
-  <body class="<%= @nav != nil ? 'has-nav' : '' %>" data-controller="popup">
+  <body class="notebook-body <%= @nav != nil ? 'has-nav' : '' %>" data-controller="popup">
     <%= render "todo", show: true %>
     <% if signed_in? %>
       <header class="tag-header">

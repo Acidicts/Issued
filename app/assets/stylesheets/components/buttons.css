@@ -369,6 +369,11 @@
 
 @media (prefers-color-scheme: dark) {
     .btn-tertiary {
-        color: var(--brand-text);
+        --b-fg: var(--doodle-ink, #241d16);
+        color: var(--b-fg);
+    }
+
+    .btn-tertiary:hover:not(:disabled) {
+        color: var(--b-fg);
     }
 }

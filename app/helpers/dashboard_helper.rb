@@ -3,6 +3,19 @@ module DashboardHelper
     number_with_delimiter(amount)
   end
 
+  def room_count(amount)
+    amount = amount.to_i
+    return amount if amount < 1000
+
+    number_to_human(
+      amount,
+      format: "%n%u",
+      precision: 2,
+      significant: true,
+      units: { thousand: "k", million: "m", billion: "b" }
+    )
+  end
+
   def status_mark(status)
     case status
     when :approved then "✓"

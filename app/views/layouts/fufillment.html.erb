@@ -19,17 +19,19 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Patrick+Hand&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
     <%= stylesheet_link_tag "components/application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "components/layouts/theme", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "components/layouts/admin" %>
     <%= stylesheet_link_tag "components/brand" %>
     <%= stylesheet_link_tag "components/buttons" %>
     <%= stylesheet_link_tag "components/encoded" %>
     <%= stylesheet_link_tag "components/oauth_handoff" %>
+    <%= stylesheet_link_tag "components/notebook", "data-turbo-track": "reload" %>
   </head>
 
-  <body>
+  <body class="notebook-body">
     <% if @nav != nil %>
       <header>
         <nav>

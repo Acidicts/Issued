@@ -30,6 +30,12 @@ h1 {
     background-color: #E4D9BC;
 }
 
+@media (prefers-color-scheme: dark) {
+    .rsvp-table tbody tr:hover {
+        background-color: #3d3528;
+    }
+}
+
 .page-header {
     display: flex;
     flex-wrap: wrap;

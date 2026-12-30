@@ -2,7 +2,7 @@
     --bg: #fbfbda;
     --line_color: #ddd5b8;
     --accent-text-color: #8e1414;
-    --text: #000;
+    --text: #241d16;
 
     --primary-highlight: #95e6e8;
     --primary-highlight-hover: #75bcbd;
@@ -17,42 +17,65 @@
 
     --hand-font: "Patrick Hand", "Comic Sans MS", cursive;
     --utility-font: 'Space Mono', 'Courier New', monospace;
+    --body-font: "SourGummy", "Patrick Hand", "Comic Sans MS", cursive;
+    --display-font: "Crayon", "Patrick Hand", "Comic Sans MS", cursive;
+    --wordmark-font: "PaperCrown", "Crayon", "Comic Sans MS", cursive;
 
     --space-1: 8px;
     --space-2: 16px;
     --space-3: 24px;
     --space-6: 48px;
 
-    --brand-text: #2b2a33;
-    --brand-text-secondary: #5c574b;
-    --brand-surface: #fffdf6;
+    --brand-text: #241d16;
+    --brand-text-secondary: #4b4133;
+    --brand-surface: #fffdf2;
     --brand-surface-alt: #f3ecd9;
-    --brand-border: #8a8372;
-    --brand-primary: #2f5fd0;
-    --brand-primary-dark: #1f43a0;
-    --brand-secondary: #3f3a8f;
+    --brand-border: #b7a878;
+    --brand-primary: #1f6f78;
+    --brand-primary-dark: #164e55;
+    --brand-secondary: #d6402c;
     --brand-danger: #b3321f;
-    /* marker red */
-
-    --ink: #2b2a33;
-    --paper: #fffdf6;
-    --surface: #fffdf6;
-    --line: #f0e6c8;
-    /* secondary button hover */
     --stamp-red: #c8432f;
-    /* primary hover and shadow */
+
+    --ink: #241d16;
+    --paper: #fff9e6;
+    --surface: #fffdf2;
+    --line: #ddd5b8;
 }
 
 @media(prefers-color-scheme: dark) {
     :root {
-        --bg: #1e1e1e;
-        --text: #fff;
-        --line_color: #3a372c;
-        --accent-text-color: #ff8a80;
-        --margin-red: rgba(224, 90, 69, 0.4);
+        --bg: #14110d;
+        --text: #f3e7cf;
+        --line_color: #2f281e;
+        --accent-text-color: #ff9686;
+        --primary-highlight: #2e6a72;
+        --primary-highlight-hover: #3b858e;
+        --note-yellow: #dcc46b;
+        --note-yellow-hover: #e8d17f;
+        --note-pink: #d79fb2;
+        --note-pink-hover: #e3b1c1;
+        --note-blue: #97bfd2;
+        --note-blue-hover: #abcbdb;
+        --red-pen: #ff8b78;
+        --margin-red: rgba(255, 120, 102, 0.42);
+        --brand-text: #f3e7cf;
+        --brand-text-secondary: #cdbb9a;
+        --brand-surface: #241e16;
+        --brand-surface-alt: #2c241a;
+        --brand-border: #5a4a37;
+        --brand-primary: #5bb6c2;
+        --brand-primary-dark: #3f8f9a;
+        --brand-secondary: #ff8b78;
+        --brand-danger: #ff7b68;
+        --ink: #f3e7cf;
+        --paper: #1b1711;
+        --surface: #241e16;
+        --line: #4e4130;
     }
 }
 
+/* Fonts live in app/assets/fonts; Propshaft rewrites these to hashed asset URLs. */
 @font-face {
     font-family: "PaperCrown";
     src: url("/RlPaperCrownRegularDemo-LVp2y.ttf") format("truetype");
@@ -77,7 +100,8 @@
     font-display: swap;
 }
 
-.paper-crown {
-    font-family: "PaperCrown", "Roboto";
+.paper-crown,
+.workbench {
+    font-family: var(--wordmark-font, "PaperCrown"), "Crayon", cursive;
     text-decoration: none;
 }

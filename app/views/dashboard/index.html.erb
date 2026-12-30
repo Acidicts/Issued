@@ -1,138 +1,484 @@
-<%#
-  app/views/dashboard/index.html.erb
-
-  Expects, normally set in DashboardController#index:
-    @maker        - { id:, handle: }
-    @threads      - Integer balance
-    @stats        - { approved:, pending:, draft:, rejected: }
-    @designs      - [{ name:, language:, category:, status:, swatch:, note: }, ...]
-    @notifications- [{ body:, time:, read: }, ...]
-    @shop_items   - [{ name:, cost: }, ...]
-
-  Use app/views/layouts/application.html.erb.
-%>
-  <%= stylesheet_link_tag 'pages/dashboard.css', "data-turbo-track": "reload" %>
+<%# app/views/dashboard/index.html.erb
+    The maker's studio: every object in the room is a doorway. %>
+<%= stylesheet_link_tag "pages/studio", "data-turbo-track": "reload" %>
 
 <%
-    unread_count = @notifications.count { |n| !n[:read] }
+  unread_count = @notifications.count { |n| !n[:read] }
+  first_name = @maker[:name].to_s.split.first.presence || @maker[:name]
+  initials = @maker[:name].to_s.split.map { |w| w[0] }.compact.first(2).join.upcase
+  initials = "?" if initials.blank?
+  design_count = @designs.size
+  order_count = @orders.size
+  approved = @stats[:approved]
+  pending = @stats[:pending]
+  draft = @stats[:draft]
+  rejected = @stats[:rejected]
+  staff_doors = []
+  staff_doors << [reviewer_dashboard_path, "Reviewer"] if reviewer?
+  staff_doors << [fufillment_dashboard_path, "Fulfillment"] if current_user&.fufillment?
+  staff_doors << [admin_overview_path, "Admin"] if admin?
 %>
 
-<div class="wrap">
-
-  <%# STAT STAMPS %>
-  <section class="stats">
-    <div class="stamp approved" data-mark="<%= status_mark(:approved) %>">
-      <span class="count"><%= @stats[:approved] %></span>
-      <span class="what">Approved</span>
-    </div>
-    <div class="stamp pending" data-mark="<%= status_mark(:pending) %>">
-      <span class="count"><%= @stats[:pending] %></span>
-      <span class="what">Pending review</span>
-    </div>
-    <div class="stamp draft" data-mark="<%= status_mark(:draft) %>">
-      <span class="count"><%= @stats[:draft] %></span>
-      <span class="what">Drafts</span>
-    </div>
-    <div class="stamp rejected" data-mark="<%= status_mark(:rejected) %>">
-      <span class="count"><%= @stats[:rejected] %></span>
-      <span class="what">Rejected</span>
-    </div>
-  </section>
-
-  <div class="main">
-
-    <%# DESIGNS %>
-    <section class="panel" data-controller="design-filter">
-      <h2>Your designs</h2>
-      <p class="sub">Every design you've sewn together from code, and where it stands.</p>
-
-      <div class="filters">
-        <button class="chip active" data-design-filter-target="chip"
-                data-action="click->design-filter#filter" data-design-filter-status-param="all">
-          All · <%= @designs.size %>
-        </button>
-        <% %i[approved pending draft rejected].each do |status| %>
-          <button class="chip" data-design-filter-target="chip"
-                  data-action="click->design-filter#filter" data-design-filter-status-param="<%= status %>">
-            <%= status_label(status).capitalize %> · <%= @stats[status] %>
-          </button>
-        <% end %>
-      </div>
-
-      <div class="designs">
-        <% @designs.each do |design| %>
-          <%= link_to design_path(design[:id]), style: "text-decoration:none;" do%>
-            <article class="design-card" data-design-filter-target="card" data-status="<%= design[:status] %>">
-              <span class="stamp-badge <%= design[:status] %>"><%= status_label(design[:status]) %></span>
-              <div class="swatch" style="background:<%= design[:swatch] %>; overflow:hidden; max-width: 308px;">
-                <% if design[:image].present? %>
-                  <%= image_tag design[:image].variant(:thumb) %>
-                <% else %>
-                  <%= design[:name].parameterize(separator: "_") %><%= design[:language] == "SVG" ? ".svg" : "" %>
-                <% end %>
-              </div>
-              <h3><%= design[:name].truncate(30) %></h3>
-              <div class="meta">
-                <span><%= design[:language] %></span>
-                <span><%= design[:category] %></span>
-              </div>
-              <% if design[:status] == :rejected && design[:note] %>
-                <p class="reject-note"><%= design[:note] %></p>
-              <% elsif design[:status] == :approved && design[:note] %>
-                <p class="earn-note"><%= design[:note] %></p>
-              <% end %>
-            </article>
-          <% end %>
-        <% end %>
-      </div>
-    </section>
-
-    <%# SIDE COLUMN %>
-    <aside>
-      <section class="panel" data-controller="notifications">
-        <div class="bell-row">
-          <div class="notification-title-count">
-            <h2>Notifications</h2>
-            <h2 class="notification-count-bubble" data-notifications-target="count"><%= unread_count %></h2>
-          </div>
-          <button class="mark-read" data-action="click->notifications#markAllRead">mark all read</button>
-        </div>
-        <div class="receipt">
-          <% @notifications.each do |notification| %>
-            <div class="receipt-item <%= "read" if notification[:read] %>"
-              data-notifications-target="item"
-              data-notifications-read-url-value="<%= read_notification_path(notification[:id]) %>">
-              <span class="receipt-dot"></span>
-              <div class="receipt-body">
-                <p><%= render_encoded(notification[:body]) %></p>
-                <time><%= notification[:time] %></time>
-                <% if !notification[:read] && notification[:type] == Notifications::Notification.name %>
-                  <%= button_to "Mark as read", read_notification_path(notification[:id]),
-                        method: :patch, class: "mark-read mark-read--single",
-                        form: { data: { notifications_target: "readControl" } } %>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      </section>
-
-      <section class="panel shop-teaser">
-        <h2>Spend your threads</h2>
-        <p class="sub">Apparel printed from approved designs — yours or anyone's.</p>
-        <% @shop_items.each do |item| %>
-          <div class="shop-item">
-            <span class="name"><%= item[:name] %></span>
-            <% if item[:cost] == 0 %>
-              <span class="cost">FREE</span>
-            <% else %>
-              <span class="cost"><%= format_threads(item[:cost]) %> threads</span>
-            <% end %>
-          </div>
-        <% end %>
-        <%= link_to "Open the shop", shop_path, class: "cta" %>
-      </section>
-    </aside>
-
+<div class="studio-page">
+  <div class="studio-top">
+    <p class="studio-kicker">Maker #<%= @maker[:id] %> · your studio</p>
+    <%= link_to "← back to the landing page", root_path, class: "studio-back" %>
   </div>
+
+  <div class="studio-head">
+    <div>
+      <h1 class="studio-title">Welcome back, <span class="hl"><%= first_name %></span></h1>
+      <p class="studio-hint">
+        <span class="hint-wide">psst — click anything in the room to wander around.</span>
+        <span class="hint-tight">psst — tap a note below to wander around.</span>
+      </p>
+    </div>
+
+    <div class="studio-pins" role="group" aria-label="Your totals">
+      <a class="studio-note approved" href="<%= designs_path %>">
+        <span class="count"><%= approved %></span>
+        <span class="label">approved</span>
+      </a>
+      <a class="studio-note pending" href="<%= designs_path %>">
+        <span class="count"><%= pending %></span>
+        <span class="label">in review</span>
+      </a>
+      <a class="studio-note draft" href="<%= designs_path %>">
+        <span class="count"><%= draft %></span>
+        <span class="label">drafts</span>
+      </a>
+      <a class="studio-note rejected" href="<%= designs_path %>">
+        <span class="count"><%= rejected %></span>
+        <span class="label">rejected</span>
+      </a>
+      <a class="studio-note threads" href="<%= shop_path %>">
+        <span class="count"><%= format_threads(@threads) %></span>
+        <span class="label">threads</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="room-frame">
+    <span class="room-tape room-tape-1" aria-hidden="true"></span>
+    <span class="room-tape room-tape-2" aria-hidden="true"></span>
+
+    <svg class="room-scene" viewBox="0 0 1000 620" role="group"
+         aria-label="Your studio room. Every object is a link to a part of your account."
+         xmlns="http://www.w3.org/2000/svg">
+
+      <%# ── room shell: wall, ruled lines, floor, rug ─────────── %>
+      <g class="room-bg" aria-hidden="true">
+        <rect x="6" y="6" width="988" height="608" rx="26" fill="var(--room-wall)"/>
+        <g stroke="var(--room-wall-line)" stroke-width="2">
+          <path d="M12 44 H988"/>
+          <path d="M12 76 H988"/>
+          <path d="M12 108 H988"/>
+          <path d="M12 140 H988"/>
+          <path d="M12 172 H988"/>
+          <path d="M12 204 H988"/>
+          <path d="M12 236 H988"/>
+          <path d="M12 268 H988"/>
+          <path d="M12 300 H988"/>
+          <path d="M12 332 H988"/>
+          <path d="M12 364 H988"/>
+          <path d="M12 396 H988"/>
+          <path d="M12 428 H988"/>
+          <path d="M12 452 H988"/>
+        </g>
+        <path d="M6 470 H994 V588 Q994 614 968 614 H32 Q6 614 6 588 Z" fill="var(--room-floor)"/>
+        <g stroke="var(--room-floor-line)" stroke-width="2.5" opacity="0.85">
+          <path d="M6 508 H994"/>
+          <path d="M6 548 H994"/>
+          <path d="M6 586 H994"/>
+          <path d="M150 472 V508"/>
+          <path d="M340 472 V508"/>
+          <path d="M590 472 V508"/>
+          <path d="M800 472 V508"/>
+          <path d="M110 508 V548"/>
+          <path d="M450 508 V548"/>
+          <path d="M690 508 V548"/>
+          <path d="M900 508 V548"/>
+          <path d="M220 548 V586"/>
+          <path d="M380 548 V586"/>
+          <path d="M770 548 V586"/>
+        </g>
+        <rect x="6" y="458" width="988" height="14" fill="var(--room-wood)"/>
+        <line x1="6" y1="472" x2="994" y2="472" stroke="var(--room-ink)" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="520" cy="566" rx="285" ry="42" fill="var(--room-rug)" stroke="var(--room-ink)" stroke-width="4"/>
+        <ellipse cx="520" cy="566" rx="240" ry="31" fill="none" stroke="var(--room-rug-line)" stroke-width="4" stroke-dasharray="14 12"/>
+        <rect x="6" y="6" width="988" height="608" rx="26" fill="none" stroke="var(--room-ink)" stroke-width="6"/>
+      </g>
+
+      <%# ── window ─────────────────────────────────────────────── %>
+      <g aria-hidden="true">
+        <rect x="52" y="58" width="170" height="180" rx="8" fill="var(--doodle-paper)" stroke="var(--room-ink)" stroke-width="6"/>
+        <rect x="64" y="70" width="146" height="156" rx="4" fill="var(--room-sky)" stroke="var(--room-ink)" stroke-width="3"/>
+        <circle cx="184" cy="98" r="15" fill="var(--room-sun)" stroke="var(--room-ink)" stroke-width="3"/>
+        <g stroke="var(--room-ink)" stroke-width="2.5" stroke-linecap="round">
+          <path d="M184 78 V70"/>
+          <path d="M184 118 V126"/>
+          <path d="M165 98 H157"/>
+          <path d="M203 98 H211"/>
+          <path d="M170 84 L164 78"/>
+          <path d="M198 112 L204 118"/>
+        </g>
+        <path d="M80 126 Q90 110 106 118 Q116 106 132 118 Q144 118 144 132 H76 Q74 126 80 126 Z" fill="var(--doodle-paper)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <path d="M64 226 V198 Q92 170 118 198 Q142 172 168 200 Q190 192 210 206 V226 Z" fill="var(--room-green)" stroke="var(--room-ink)" stroke-width="3"/>
+        <path d="M137 70 V226 M64 148 H210" stroke="var(--room-ink)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M50 54 H96 Q88 96 94 140 Q78 150 60 140 Q50 100 50 54 Z" fill="var(--room-pink)" stroke="var(--room-ink)" stroke-width="3"/>
+        <path d="M178 54 H224 Q224 100 214 140 Q196 150 180 140 Q186 96 178 54 Z" fill="var(--room-pink)" stroke="var(--room-ink)" stroke-width="3"/>
+        <path d="M70 60 Q68 100 76 140 M204 60 Q207 100 200 140" stroke="var(--room-rug-line)" stroke-width="2.5" fill="none"/>
+        <rect x="40" y="236" width="194" height="14" rx="5" fill="var(--room-wood)" stroke="var(--room-ink)" stroke-width="4"/>
+      </g>
+
+      <%# ── hanging lamp ───────────────────────────────────────── %>
+      <g class="room-sway" aria-hidden="true">
+        <path d="M578 6 V36" stroke="var(--room-ink)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M538 58 Q578 8 618 58 Z" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="578" cy="64" r="7" fill="var(--room-sun)" stroke="var(--room-ink)" stroke-width="3"/>
+        <ellipse class="lamp-glow" cx="578" cy="84" rx="42" ry="17" fill="var(--room-yellow)" opacity="0.35"/>
+      </g>
+
+      <%# ── notes pinned to the corkboard → notifications ─────── %>
+      <a href="<%= notifications_path %>" class="room-link"
+         aria-label="Notifications — <%= unread_count %> unread">
+        <title>Notifications (<%= unread_count %> unread)</title>
+        <g class="art">
+          <rect x="234" y="56" width="200" height="184" rx="10" fill="var(--room-wood)" stroke="var(--room-ink)" stroke-width="5"/>
+          <rect x="246" y="68" width="176" height="160" rx="6" fill="var(--room-cork)" stroke="var(--room-ink)" stroke-width="3"/>
+          <g transform="rotate(-4 281 101)">
+            <rect x="256" y="78" width="50" height="46" rx="2" fill="var(--note-yellow)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+            <path d="M265 90 H296 M265 99 H291 M265 108 H298" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g transform="rotate(3 341 94)">
+            <rect x="314" y="74" width="54" height="40" rx="2" fill="var(--note-pink)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+            <path d="M323 86 H359 M323 95 H351 M323 104 H357" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g transform="rotate(2 288 158)">
+            <rect x="264" y="132" width="48" height="52" rx="2" fill="var(--note-blue)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+            <path d="M273 145 H300 M273 154 H295 M273 163 H298" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g transform="rotate(-2 355 152)">
+            <rect x="326" y="130" width="58" height="44" rx="2" fill="var(--doodle-paper)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+            <path d="M326 130 L355 153 L384 130" fill="none" stroke="var(--doodle-ink)" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+          <circle cx="281" cy="83" r="4.5" fill="var(--red-pen)" stroke="var(--doodle-ink)" stroke-width="1.5"/>
+          <circle cx="341" cy="79" r="4.5" fill="var(--room-teal)" stroke="var(--doodle-ink)" stroke-width="1.5"/>
+          <circle cx="288" cy="137" r="4.5" fill="var(--red-pen)" stroke="var(--doodle-ink)" stroke-width="1.5"/>
+          <circle cx="355" cy="135" r="4.5" fill="var(--room-teal)" stroke="var(--doodle-ink)" stroke-width="1.5"/>
+        </g>
+        <g class="room-tag">
+          <rect x="242" y="244" width="186" height="34" rx="10" fill="var(--room-pink)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+          <text x="254" y="267" font-size="21">notifications</text>
+          <% if unread_count > 0 %>
+            <circle cx="405" cy="260" r="15" fill="var(--doodle-paper)" stroke="var(--doodle-ink)" stroke-width="2"/>
+            <text class="room-count" x="405" y="266" text-anchor="middle" font-size="18"><%= room_count(unread_count) %></text>
+          <% else %>
+            <path d="M395 254 l7 6 l11 -12" fill="none" stroke="var(--doodle-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <% end %>
+        </g>
+        <rect class="hit" x="226" y="50" width="210" height="230" rx="12"/>
+      </a>
+
+      <%# ── framed photo → profile ─────────────────────────────── %>
+      <a href="<%= user_path(current_user) %>" class="room-link"
+         aria-label="Your profile — maker #<%= @maker[:id] %>">
+        <title>Your profile</title>
+        <g class="art">
+          <rect x="455" y="84" width="90" height="106" rx="6" fill="var(--doodle-paper)" stroke="var(--room-ink)" stroke-width="4"/>
+          <rect x="463" y="92" width="74" height="76" rx="3" fill="var(--room-sky)" stroke="var(--room-ink)" stroke-width="3"/>
+          <path d="M476 168 Q484 138 500 138 Q516 138 524 168 Z" fill="var(--room-pink)" stroke="var(--room-ink)" stroke-width="3"/>
+          <circle cx="500" cy="128" r="17" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="3"/>
+          <path d="M483 122 Q488 104 502 105 Q516 106 517 122 Q509 116 500 117 Q491 118 483 122 Z" fill="var(--room-ink)"/>
+          <circle cx="494" cy="130" r="1.8" fill="var(--room-ink)"/>
+          <circle cx="506" cy="130" r="1.8" fill="var(--room-ink)"/>
+          <path d="M495 137 Q500 142 505 137" fill="none" stroke="var(--room-ink)" stroke-width="2" stroke-linecap="round"/>
+          <text x="500" y="184" text-anchor="middle" font-size="15"><%= initials %></text>
+        </g>
+        <g class="room-tag">
+          <rect x="448" y="198" width="104" height="34" rx="10" fill="var(--room-blue)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+          <text x="500" y="223" text-anchor="middle" font-size="21">profile</text>
+        </g>
+        <rect class="hit" x="446" y="72" width="112" height="162" rx="10"/>
+      </a>
+
+      <%# ── wall shelf ─────────────────────────────────────────── %>
+      <g aria-hidden="true">
+        <rect x="612" y="146" width="330" height="12" rx="4" fill="var(--room-wood)" stroke="var(--room-ink)" stroke-width="4"/>
+        <path d="M628 158 L628 174 L642 158 Z" fill="var(--room-wood-dark)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <path d="M916 158 L916 174 L902 158 Z" fill="var(--room-wood-dark)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <rect x="622" y="108" width="12" height="38" rx="2" fill="var(--room-pink)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <rect x="634" y="114" width="11" height="32" rx="2" fill="var(--room-blue)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <rect x="645" y="104" width="13" height="42" rx="2" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <rect x="694" y="100" width="46" height="46" rx="7" fill="var(--doodle-paper)" stroke="var(--room-ink)" stroke-width="3"/>
+        <rect x="698" y="114" width="10" height="26" rx="3" fill="var(--room-pink)" stroke="var(--doodle-ink)" stroke-width="2"/>
+        <rect x="710" y="108" width="10" height="32" rx="3" fill="var(--room-yellow)" stroke="var(--doodle-ink)" stroke-width="2"/>
+        <rect x="722" y="116" width="10" height="24" rx="3" fill="var(--room-blue)" stroke="var(--doodle-ink)" stroke-width="2"/>
+        <path d="M698 106 H736" stroke="var(--room-ink)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M783 122 Q779 104 770 96 Q786 100 788 118 Z" fill="var(--room-green)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <path d="M783 122 Q787 102 798 94 Q793 110 791 122 Z" fill="var(--room-green)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <path d="M783 122 Q783 104 788 90 Q780 104 777 122 Z" fill="var(--room-green)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <rect x="766" y="120" width="34" height="26" rx="5" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="3"/>
+      </g>
+
+      <%# ── toolbox on the shelf → settings ────────────────────── %>
+      <a href="<%= settings_path %>" class="room-link" aria-label="Settings">
+        <title>Settings</title>
+        <g class="art">
+          <path d="M856 104 Q883 88 910 104" fill="none" stroke="var(--room-ink)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="836" y="104" width="94" height="42" rx="6" fill="var(--room-red)" stroke="var(--room-ink)" stroke-width="4"/>
+          <path d="M836 118 H930" stroke="var(--room-ink)" stroke-width="3"/>
+          <rect x="872" y="124" width="22" height="15" rx="3" fill="var(--room-yellow)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+          <circle cx="883" cy="131" r="2.5" fill="var(--doodle-ink)"/>
+          <path d="M822 110 L830 104 M944 110 L936 104" stroke="var(--room-ink)" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g class="room-tag">
+          <rect x="832" y="50" width="98" height="34" rx="10" fill="var(--room-yellow)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+          <text x="881" y="73" text-anchor="middle" font-size="21">settings</text>
+        </g>
+        <rect class="hit" x="822" y="44" width="128" height="122" rx="10"/>
+      </a>
+
+      <%# ── clothes rack → the shop (The Loom) ─────────────────── %>
+      <a href="<%= shop_path %>" class="room-link"
+         aria-label="The Loom — shop and spend threads">
+        <title>The Loom</title>
+        <g class="art">
+          <line x1="654" y1="184" x2="654" y2="472" stroke="var(--room-ink)" stroke-width="6" stroke-linecap="round"/>
+          <line x1="940" y1="184" x2="940" y2="472" stroke="var(--room-ink)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M630 474 H680 M916 474 H966" stroke="var(--room-ink)" stroke-width="6" stroke-linecap="round"/>
+          <line x1="642" y1="184" x2="952" y2="184" stroke="var(--room-ink)" stroke-width="7" stroke-linecap="round"/>
+
+          <%# yellow tee %>
+          <path d="M700 184 V198" stroke="var(--room-hanger)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M676 212 L700 198 L724 212" fill="none" stroke="var(--room-hanger)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M676 212 Q700 226 724 212 L736 218 L744 242 L724 252 L720 240 V322 H680 V240 L676 252 L656 242 L664 218 Z"
+                fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M680 214 Q700 230 720 214" fill="none" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="700" cy="266" r="9" fill="none" stroke="var(--doodle-ink)" stroke-width="2.2"/>
+          <path d="M696 265 Q700 270 704 265" fill="none" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+
+          <%# pink hoodie %>
+          <path d="M784 184 V198" stroke="var(--room-hanger)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M760 212 L784 198 L808 212" fill="none" stroke="var(--room-hanger)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M758 218 Q756 194 772 191 Q784 182 796 191 Q812 194 810 218 Z"
+                fill="var(--room-pink)" stroke="var(--room-ink)" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M760 216 Q784 230 808 216 L818 222 L826 250 L806 260 L802 246 V338 H766 V246 L762 260 L742 250 L750 222 Z"
+                fill="var(--room-pink)" stroke="var(--room-ink)" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M778 220 V242 M790 220 V242" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="778" cy="244" r="2.2" fill="var(--doodle-ink)"/>
+          <circle cx="790" cy="244" r="2.2" fill="var(--doodle-ink)"/>
+          <path d="M770 298 H798 L803 326 H765 Z" fill="var(--room-pink)" stroke="var(--room-ink)" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M770 298 H798" stroke="var(--room-ink)" stroke-width="2.5"/>
+
+          <%# blue striped tee %>
+          <path d="M862 184 V198" stroke="var(--room-hanger)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M838 212 L862 198 L886 212" fill="none" stroke="var(--room-hanger)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M838 212 Q862 226 886 212 L898 218 L906 242 L886 252 L882 240 V322 H842 V240 L838 252 L818 242 L826 218 Z"
+                fill="var(--room-blue)" stroke="var(--room-ink)" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M842 214 Q862 230 882 214" fill="none" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M846 252 H878 M846 268 H878 M846 284 H878" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+
+          <%# spare hanger %>
+          <path d="M918 184 V198" stroke="var(--room-hanger)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M896 214 L918 198 L940 214" fill="none" stroke="var(--room-hanger)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M896 214 Q918 220 940 214" fill="none" stroke="var(--room-hanger)" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <g class="room-tag">
+          <rect x="748" y="360" width="172" height="34" rx="10" fill="var(--room-yellow)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+          <text x="760" y="383" font-size="21">the loom</text>
+          <circle cx="902" cy="377" r="15" fill="var(--doodle-paper)" stroke="var(--doodle-ink)" stroke-width="2"/>
+          <text class="room-count" x="902" y="383" text-anchor="middle" font-size="18"><%= room_count(@threads) %></text>
+        </g>
+        <rect class="hit" x="636" y="166" width="316" height="232" rx="12"/>
+      </a>
+
+      <%# ── desk, lamp & drawing tablet → your designs ─────────── %>
+      <a href="<%= designs_path %>" class="room-link"
+         aria-label="My designs — <%= design_count %> total">
+        <title>My designs (<%= design_count %>)</title>
+        <g class="art">
+          <rect x="68" y="350" width="310" height="20" rx="6" fill="var(--room-wood)" stroke="var(--room-ink)" stroke-width="4"/>
+          <rect x="84" y="370" width="18" height="142" rx="3" fill="var(--room-wood-dark)" stroke="var(--room-ink)" stroke-width="3.5"/>
+          <rect x="344" y="370" width="18" height="142" rx="3" fill="var(--room-wood-dark)" stroke="var(--room-ink)" stroke-width="3.5"/>
+          <rect x="246" y="372" width="86" height="42" rx="4" fill="var(--room-wood)" stroke="var(--room-ink)" stroke-width="3"/>
+          <circle cx="289" cy="393" r="5" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="2"/>
+
+          <%# lamp %>
+          <circle cx="102" cy="342" r="12" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="3"/>
+          <path d="M102 332 L108 292 H130" fill="none" stroke="var(--room-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M122 280 H152 L160 308 H114 Z" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="3.5" stroke-linejoin="round"/>
+
+          <%# drawing tablet %>
+          <rect x="138" y="284" width="116" height="68" rx="9" fill="var(--room-teal)" stroke="var(--room-ink)" stroke-width="3.5"/>
+          <rect x="146" y="292" width="100" height="52" rx="4" fill="var(--doodle-paper)" stroke="var(--room-ink)" stroke-width="2"/>
+          <path d="M216 312 L227 300 L235 306 L224 318 Z" fill="var(--room-pink)" stroke="var(--doodle-ink)" stroke-width="2"/>
+          <path d="M214 313 L224 318 L222 323 Z" fill="var(--doodle-ink)"/>
+          <circle cx="164" cy="332" r="11" fill="none" stroke="var(--room-blue)" stroke-width="3"/>
+          <path d="M168 322 Q178 318 180 328 Q180 334 174 330" fill="none" stroke="var(--room-blue)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M196 353 V368" stroke="var(--room-ink)" stroke-width="4" stroke-linecap="round"/>
+
+          <%# pencil cup & papers %>
+          <rect x="290" y="306" width="26" height="44" rx="5" fill="var(--room-blue)" stroke="var(--room-ink)" stroke-width="3"/>
+          <path d="M296 304 V282 M303 304 V278 M310 304 V286" stroke="var(--room-ink)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M296 282 l-3 -6 l5 1 Z M303 278 l-1 -6 l4 2 Z M310 286 l2 -6 l3 3 Z" fill="var(--room-pink)" stroke="var(--doodle-ink)" stroke-width="1.5"/>
+          <rect x="322" y="330" width="40" height="20" rx="2" fill="var(--doodle-paper)" stroke="var(--doodle-ink)" stroke-width="2" transform="rotate(-3 342 340)"/>
+          <path d="M328 336 H356 M328 342 H350" stroke="var(--doodle-ink)" stroke-width="1.5" transform="rotate(-3 342 340)"/>
+        </g>
+        <g class="room-tag">
+          <rect x="86" y="410" width="176" height="34" rx="10" fill="var(--room-blue)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+          <text x="98" y="432" font-size="21">my designs</text>
+          <circle cx="238" cy="428" r="15" fill="var(--doodle-paper)" stroke="var(--doodle-ink)" stroke-width="2"/>
+          <text class="room-count" x="238" y="434" text-anchor="middle" font-size="18"><%= room_count(design_count) %></text>
+        </g>
+        <rect class="hit" x="62" y="282" width="312" height="240" rx="12"/>
+      </a>
+
+      <%# ── sewing machine → start a new design ────────────────── %>
+      <a href="<%= new_design_path %>" class="room-link" aria-label="Start a new design">
+        <title>Start a new design</title>
+        <g class="art">
+          <rect x="380" y="356" width="228" height="18" rx="5" fill="var(--room-wood)" stroke="var(--room-ink)" stroke-width="4"/>
+          <rect x="394" y="374" width="16" height="134" rx="3" fill="var(--room-wood-dark)" stroke="var(--room-ink)" stroke-width="3.5"/>
+          <rect x="574" y="374" width="16" height="134" rx="3" fill="var(--room-wood-dark)" stroke="var(--room-ink)" stroke-width="3.5"/>
+          <path d="M410 486 H574" stroke="var(--room-ink)" stroke-width="3" stroke-dasharray="8 7"/>
+
+          <%# machine body %>
+          <rect x="424" y="334" width="154" height="18" rx="5" fill="var(--room-blue)" stroke="var(--room-ink)" stroke-width="3.5"/>
+          <path d="M438 334 V284 Q438 262 460 262 H532 Q560 262 560 286 V302 H544 V292 Q544 282 532 282 H472 Q458 282 458 300 V334 Z"
+                fill="var(--room-blue)" stroke="var(--room-ink)" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="542" y="296" width="30" height="44" rx="5" fill="var(--room-blue)" stroke="var(--room-ink)" stroke-width="3.5"/>
+          <circle cx="440" cy="304" r="16" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="3.5"/>
+          <circle cx="440" cy="304" r="5" fill="var(--doodle-paper)" stroke="var(--room-ink)" stroke-width="2"/>
+          <rect x="486" y="246" width="22" height="20" rx="4" fill="var(--room-pink)" stroke="var(--room-ink)" stroke-width="3"/>
+          <path d="M497 246 V238" stroke="var(--room-ink)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M497 246 Q548 246 558 298 Q559 316 557 332" fill="none" stroke="var(--red-pen)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M557 338 V354 M548 354 H566" stroke="var(--room-ink)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M565 340 Q590 348 620 338 Q624 350 628 348 V364 Q606 374 574 368 Q558 362 553 354 Z"
+                fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M586 352 L592 364 M604 349 L610 365" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <g class="room-tag">
+          <rect x="410" y="391" width="182" height="34" rx="10" fill="var(--room-yellow)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+          <text x="422" y="413" font-size="21">new design</text>
+          <circle cx="570" cy="408" r="15" fill="var(--doodle-paper)" stroke="var(--doodle-ink)" stroke-width="2"/>
+          <path d="M563 408 H577 M570 401 V415" stroke="var(--doodle-ink)" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <path class="hit" d="M442 238 H634 V518 H376 V356 H442 Z"/>
+      </a>
+
+      <%# ── parcel stack → your orders ─────────────────────────── %>
+      <a href="<%= orders_path %>" class="room-link"
+         aria-label="Your orders — <%= order_count %> total">
+        <title>Your orders (<%= order_count %>)</title>
+        <g class="art">
+          <rect x="704" y="448" width="78" height="50" rx="5" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="3.5"/>
+          <path d="M733 448 V498" stroke="var(--room-box-tape)" stroke-width="8"/>
+          <rect x="688" y="496" width="106" height="100" rx="6" fill="var(--room-box)" stroke="var(--room-ink)" stroke-width="4"/>
+          <path d="M741 496 V596" stroke="var(--room-box-tape)" stroke-width="9"/>
+          <rect x="700" y="514" width="42" height="30" rx="2" fill="var(--doodle-paper)" stroke="var(--doodle-ink)" stroke-width="2"/>
+          <path d="M707 522 H733 M707 529 H727 M707 536 H731" stroke="var(--doodle-ink)" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M760 520 h16 m-6 -6 l6 6 l-6 6" fill="none" stroke="var(--doodle-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M756 560 H782 M756 568 H778" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M698 508 l10 8 M766 512 l8 -6" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        </g>
+        <g class="room-tag">
+          <rect x="688" y="404" width="132" height="34" rx="10" fill="var(--room-pink)" stroke="var(--doodle-ink)" stroke-width="2.5"/>
+          <text x="700" y="426" font-size="21">orders</text>
+          <circle cx="797" cy="421" r="15" fill="var(--doodle-paper)" stroke="var(--doodle-ink)" stroke-width="2"/>
+          <text class="room-count" x="797" y="427" text-anchor="middle" font-size="18"><%= room_count(order_count) %></text>
+        </g>
+        <rect class="hit" x="676" y="398" width="148" height="206" rx="12"/>
+      </a>
+
+      <%# ── rolled fabric in the corner ────────────────────────── %>
+      <g aria-hidden="true">
+        <rect x="106" y="528" width="36" height="60" rx="16" fill="var(--room-pink)" stroke="var(--room-ink)" stroke-width="3.5"/>
+        <rect x="148" y="520" width="36" height="68" rx="16" fill="var(--room-blue)" stroke="var(--room-ink)" stroke-width="3.5"/>
+        <rect x="190" y="532" width="36" height="56" rx="16" fill="var(--room-yellow)" stroke="var(--room-ink)" stroke-width="3.5"/>
+        <ellipse cx="124" cy="528" rx="18" ry="6" fill="var(--doodle-paper)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <ellipse cx="166" cy="520" rx="18" ry="6" fill="var(--doodle-paper)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <ellipse cx="208" cy="532" rx="18" ry="6" fill="var(--doodle-paper)" stroke="var(--room-ink)" stroke-width="2.5"/>
+        <path d="M124 534 V544 M166 526 V538 M208 538 V548" stroke="var(--doodle-ink)" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+
+      <%# ── sleeping studio cat ────────────────────────────────── %>
+      <g class="cat" aria-hidden="true">
+        <ellipse cx="520" cy="574" rx="62" ry="25" fill="#f0b06b" stroke="var(--doodle-ink)" stroke-width="4"/>
+        <path d="M492 558 Q496 572 490 588 M512 556 Q516 572 510 590 M532 556 Q538 572 532 592" fill="none" stroke="#c98545" stroke-width="3" stroke-linecap="round"/>
+        <g class="cat-tail">
+          <path d="M580 574 Q606 574 608 552 Q608 538 594 536" fill="none" stroke="var(--doodle-ink)" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
+        <circle cx="462" cy="566" r="22" fill="#f0b06b" stroke="var(--doodle-ink)" stroke-width="4"/>
+        <path d="M446 552 L440 534 L458 542 Z" fill="#f0b06b" stroke="var(--doodle-ink)" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M474 550 L482 532 L490 546 Z" fill="#f0b06b" stroke="var(--doodle-ink)" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M452 565 Q457 569 462 565 M469 564 Q474 568 479 564" fill="none" stroke="var(--doodle-ink)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M464 573 l4 3 l4 -3" fill="none" stroke="var(--doodle-ink)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M446 574 L432 570 M446 580 L434 582 M480 572 L494 568 M480 578 L492 582" stroke="var(--doodle-ink)" stroke-width="2" stroke-linecap="round"/>
+        <g class="cat-zzz">
+          <text x="486" y="518" font-size="25" transform="rotate(-8 486 518)">z</text>
+          <text x="506" y="498" font-size="19">z</text>
+          <text x="521" y="482" font-size="15">z</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <nav class="studio-index" aria-label="Studio shortcuts">
+    <a href="<%= designs_path %>">
+      <span>my designs</span>
+      <span class="idx-count"><%= design_count %></span>
+    </a>
+    <a href="<%= new_design_path %>">
+      <span>new design</span>
+      <span class="idx-count">＋</span>
+    </a>
+    <a href="<%= shop_path %>">
+      <span>the loom</span>
+      <span class="idx-count"><%= format_threads(@threads) %> threads</span>
+    </a>
+    <a href="<%= orders_path %>">
+      <span>orders</span>
+      <span class="idx-count"><%= order_count %></span>
+    </a>
+    <a href="<%= notifications_path %>">
+      <span>notifications</span>
+      <span class="idx-count"><%= unread_count %> unread</span>
+    </a>
+    <a href="<%= user_path(current_user) %>">
+      <span>profile</span>
+      <span class="idx-count">maker #<%= @maker[:id] %></span>
+    </a>
+    <a href="<%= settings_path %>">
+      <span>settings</span>
+      <span class="idx-count">toolbox</span>
+    </a>
+  </nav>
+
+  <% if staff_doors.any? %>
+    <div class="studio-staff" role="group" aria-label="Staff doors">
+      <span class="studio-staff-label">staff doors</span>
+      <% staff_doors.each do |path, label| %>
+        <%= link_to label, path %>
+      <% end %>
+    </div>
+  <% end %>
 </div>
+
+<script nonce="<%= content_security_policy_nonce %>">
+  (() => {
+    const room = document.querySelector(".room-scene");
+    if (!room) return;
+    const links = room.querySelectorAll("a.room-link");
+    const mq = window.matchMedia("(max-width: 640px)");
+    const apply = () => {
+      room.setAttribute("aria-hidden", mq.matches ? "true" : "false");
+      links.forEach((link) => {
+        if (mq.matches) link.setAttribute("tabindex", "-1");
+        else link.removeAttribute("tabindex");
+      });
+    };
+    apply();
+    mq.addEventListener("change", apply);
+  })();
+</script>

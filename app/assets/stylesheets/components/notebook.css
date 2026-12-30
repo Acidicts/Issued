@@ -1,0 +1,1344 @@
+/*
+  issued. notebook theme
+  Loaded in the <head> of every layout so all signed-in, admin, reviewer,
+  fulfilment, rsvp and public pages share the landing page's
+  lined-paper, sticky-note, red-pen look without waiting for the body to parse.
+  Selectors are html-scoped and the token remap uses :root:root so it still
+  outranks older page styles that load later in the body.
+*/
+
+:root {
+    --note-soft-yellow: #fff3bf;
+    --note-soft-pink: #ffe4ef;
+    --note-soft-blue: #def1fb;
+    --note-soft-green: #e2f1dc;
+    --room-ink: #241d16;
+    --doodle-ink: #241d16;
+    --doodle-paper: #fffdf2;
+    --room-wall: #fff6d8;
+    --room-wall-line: #ece2be;
+    --room-floor: #e7ca9c;
+    --room-floor-line: #cba872;
+    --room-rug: #ffc8dd;
+    --room-rug-line: #e59cbb;
+    --room-wood: #d4a06b;
+    --room-wood-dark: #a8784b;
+    --room-hanger: #a8784b;
+    --room-sky: #b8e2f8;
+    --room-sun: #ffe66d;
+    --room-cork: #e3c58e;
+    --room-green: #9cc78a;
+    --room-pink: #ffc8dd;
+    --room-blue: #b8e2f8;
+    --room-yellow: #ffe66d;
+    --room-teal: #1f6f78;
+    --room-red: #e37b6b;
+    --wobble-a: 255px 18px 225px 18px / 18px 225px 18px 255px;
+    --wobble-b: 18px 255px 18px 225px / 225px 18px 255px 18px;
+    --wobble-c: 30px 200px 20px 240px / 200px 22px 240px 24px;
+    --sheet-radius: 20px 14px 22px 16px / 14px 22px 16px 20px;
+    --card-radius: 12px 8px 14px 9px / 9px 14px 8px 12px;
+    --sheet-shadow: 6px 7px 0 rgba(36, 29, 22, 0.16);
+    --card-shadow: 3px 4px 0 rgba(36, 29, 22, 0.17);
+    --brand-font: "SourGummy", "Patrick Hand", "Comic Sans MS", cursive;
+    --mono: "Space Mono", "Courier New", monospace;
+    --display: "Crayon", "Patrick Hand", "Comic Sans MS", cursive;
+}
+
+/* Remap the scoped palette every page stylesheet declares so old cream/teal
+   surfaces become landing-page paper and ink. */
+:root:root {
+    --paper: #fff9e6;
+    --card: #fffdf2;
+    --surface: #fffdf2;
+    --ink: #241d16;
+    --ink-soft: #4b4133;
+    --line: #ddd5b8;
+    --muted: #b7a878;
+    --accent: #1f6f78;
+    --ok: #3d7a4d;
+    --warn: #b97f19;
+    --stamp-red: #c8432f;
+    --stamp-red-dark: #9b2e22;
+    --thread-teal: #1f6f78;
+    --green: #3d7a4d;
+    --gray: #847a63;
+    --gold: #b97f19;
+    --brand-surface: #fffdf2;
+    --brand-surface-alt: #f3ecd9;
+    --brand-text: #241d16;
+    --brand-text-secondary: #4b4133;
+    --brand-text-muted: #847a63;
+    --brand-border: #b7a878;
+    --brand-border-light: #ddd5b8;
+    --text-generic: #241d16;
+    --text-generic-inverted: #fffdf2;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --note-soft-yellow: #4a3f22;
+        --note-soft-pink: #472b37;
+        --note-soft-blue: #233c49;
+        --note-soft-green: #2e402e;
+        --room-ink: #f3e7cf;
+        --room-wall: #2a231a;
+        --room-wall-line: #382f22;
+        --room-floor: #35291c;
+        --room-floor-line: #4f3d2a;
+        --room-rug: #58313f;
+        --room-rug-line: #8a4f66;
+        --room-wood: #755639;
+        --room-wood-dark: #4c3724;
+        --room-hanger: #c9a06d;
+        --room-sky: #274451;
+        --room-sun: #f3cf63;
+        --room-cork: #493720;
+        --room-green: #466b41;
+        --room-pink: #6c3a50;
+        --room-blue: #284c5d;
+        --room-yellow: #786326;
+        --room-teal: #4faeba;
+        --room-red: #b55c50;
+        --doodle-paper: #f3ead6;
+        --sheet-shadow: 7px 8px 0 rgba(0, 0, 0, 0.4);
+        --card-shadow: 4px 5px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    :root:root {
+        --paper: #1b1711;
+        --card: #241e16;
+        --surface: #241e16;
+        --ink: #f3e7cf;
+        --ink-soft: #cab38c;
+        --line: #4e4130;
+        --muted: #b09a7a;
+        --accent: #5bb6c2;
+        --ok: #86c98f;
+        --warn: #f0c461;
+        --stamp-red: #ff7b68;
+        --stamp-red-dark: #e0604f;
+        --thread-teal: #5bb6c2;
+        --green: #86c98f;
+        --gray: #9a8c75;
+        --gold: #f0c461;
+        --brand-surface: #241e16;
+        --brand-surface-alt: #2c241a;
+        --brand-text: #f3e7cf;
+        --brand-text-secondary: #cdbb9a;
+        --brand-text-muted: #b09a7a;
+        --brand-border: #5a4a37;
+        --brand-border-light: #413527;
+        --text-generic: #f3e7cf;
+        --text-generic-inverted: #1b1711;
+    }
+}
+
+/* ── paper page ─────────────────────────────────────────────── */
+
+html .notebook-body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: var(--body-font);
+    font-size: 1.05rem;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    background-color: var(--bg);
+    background-image: repeating-linear-gradient(
+        2deg,
+        transparent 0,
+        transparent 31px,
+        var(--line_color) 31px,
+        var(--line_color) 32px
+    );
+}
+
+/* The fixed tag header replaces the old page shell offset. */
+html .notebook-body.has-nav {
+    margin-top: 0;
+    padding-top: 9.4rem;
+}
+
+html .notebook-body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 80px;
+    width: 2px;
+    background: var(--margin-red);
+    z-index: 0;
+    pointer-events: none;
+    transform: rotate(2deg);
+}
+
+html .notebook-body h1,
+html .notebook-body h2,
+html .notebook-body h3,
+html .notebook-body h4,
+html .notebook-body h5 {
+    font-family: var(--display-font) !important;
+    color: var(--ink);
+    letter-spacing: 0.005em;
+    line-height: 1.12;
+    font-weight: 700;
+}
+
+html .notebook-body .wordmark,
+html .notebook-body .paper-crown,
+html .notebook-body .workbench,
+html .notebook-body #title {
+    font-family: var(--wordmark-font) !important;
+}
+
+html .notebook-body p,
+html .notebook-body li,
+html .notebook-body label,
+html .notebook-body .sub,
+html .notebook-body .form-hint,
+html .notebook-body .form-label {
+    font-family: var(--body-font);
+}
+
+html .notebook-body .form-label,
+html .notebook-body .muted,
+html .notebook-body .form-hint {
+    letter-spacing: 0.03em;
+}
+
+html .notebook-body a {
+    text-underline-offset: 3px;
+}
+
+html .notebook-body ::selection {
+    background: var(--note-yellow);
+    color: var(--doodle-ink);
+}
+
+html .notebook-body main,
+html .notebook-body .wrap,
+html .notebook-body .studio-wrap,
+html .notebook-body .studio-page,
+html .notebook-body .page-shell,
+html .notebook-body .design,
+html .notebook-body .shop-wrap,
+html .notebook-body .order-wrap,
+html .notebook-body .user-wrap,
+html .notebook-body .admin-dashboard,
+html .notebook-body .reviewer-panel,
+html .notebook-body .batches-page,
+html .notebook-body .orders-queue-list,
+html .notebook-body .order-show,
+html .notebook-body .ship_request-page,
+html .notebook-body #container {
+    position: relative;
+    z-index: 1;
+}
+
+/* admin / reviewer / fufillment layouts have no global border-box reset */
+html .notebook-body .design,
+html .notebook-body .shop-wrap,
+html .notebook-body .order-wrap,
+html .notebook-body .user-wrap,
+html .notebook-body .admin-dashboard,
+html .notebook-body .reviewer-panel,
+html .notebook-body .batches-page,
+html .notebook-body .orders-queue-list,
+html .notebook-body .design-new-card,
+html .notebook-body .design-edit-card,
+html .notebook-body .design-detail,
+html .notebook-body .admin-product-form,
+html .notebook-body .import-card,
+html .notebook-body .ship-request__page,
+html .notebook-body .ship-request-card,
+html .notebook-body .settings {
+    box-sizing: border-box;
+}
+
+/* ── headers & nav ──────────────────────────────────────────── */
+
+html .notebook-body .tag-header {
+    background-color: var(--bg);
+    background-image: repeating-linear-gradient(
+        -1.5deg,
+        transparent 0,
+        transparent 31px,
+        var(--line_color) 31px,
+        var(--line_color) 32px
+    );
+    border-bottom: 3px solid var(--line_color);
+}
+
+html .notebook-body .tag-header .tag {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--wobble-a);
+    box-shadow: 4px 5px 0 rgba(36, 29, 22, 0.16);
+    transform: rotate(-0.35deg);
+}
+
+html .notebook-body .tag-header .tag::after {
+    background: var(--note-yellow);
+    border: 2px solid var(--ink);
+}
+
+html .notebook-body .tag-header .wordmark {
+    font-size: 27px;
+    color: var(--accent-text-color);
+    letter-spacing: 0;
+}
+
+html .notebook-body .tag-header .wordmark .dot {
+    color: var(--red-pen);
+}
+
+html .notebook-body .tag-header .tagline,
+html .notebook-body .tag-header .user-id {
+    font-family: var(--hand-font);
+    letter-spacing: 0.04em;
+    color: var(--brand-text-secondary);
+    font-size: 12px;
+}
+
+html .notebook-body .tag-header .user-id b {
+    font-family: var(--body-font);
+    font-size: 15px;
+    color: var(--ink);
+}
+
+html .notebook-body .tag-header .threads-counter {
+    background: var(--note-yellow);
+    color: var(--doodle-ink);
+    border: 2px solid var(--doodle-ink);
+    border-radius: 8px 5px 10px 6px / 6px 10px 5px 8px;
+    box-shadow: 2px 3px 0 rgba(36, 29, 22, 0.2);
+    transform: rotate(1.2deg);
+}
+
+html .notebook-body .tag-header .threads-counter .num {
+    color: var(--doodle-ink);
+    font-family: var(--display-font);
+}
+
+html .notebook-body .tag-header .threads-counter .label {
+    color: #5c4a2e;
+}
+
+html .notebook-body .tag-header .barcode span {
+    background: var(--ink);
+}
+
+html .notebook-body .tabs {
+    border-bottom: 2px solid var(--ink);
+    flex-wrap: wrap;
+}
+
+html .notebook-body .tab {
+    font-family: var(--utility-font);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--brand-text-secondary);
+    padding: 9px 13px;
+    top: 2px;
+}
+
+html .notebook-body .tab:hover {
+    color: var(--accent-text-color);
+    background: rgba(255, 230, 109, 0.45);
+    border-radius: 8px 8px 0 0;
+}
+
+html .notebook-body .tab.active {
+    color: var(--ink);
+    border-bottom: 3px solid var(--red-pen);
+}
+
+html .notebook-body .tab .pip {
+    background: var(--red-pen);
+    color: var(--bg);
+}
+
+html .notebook-body > header:not(.tag-header) {
+    background-color: var(--bg);
+    background-image: repeating-linear-gradient(
+        -1.5deg,
+        transparent 0,
+        transparent 31px,
+        var(--line_color) 31px,
+        var(--line_color) 32px
+    );
+    border-bottom: 3px solid var(--line_color);
+}
+
+html .notebook-body > header:not(.tag-header)::after {
+    display: none;
+}
+
+html .notebook-body > header:not(.tag-header) .nav-link {
+    font-family: var(--utility-font);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand-text-secondary);
+    padding: 0.5rem 0.65rem;
+    border-radius: 6px 6px 0 0;
+}
+
+html .notebook-body > header:not(.tag-header) .nav-link:hover,
+html .notebook-body > header:not(.tag-header) .nav-link:focus-visible {
+    background: rgba(255, 230, 109, 0.65);
+    color: var(--ink);
+}
+
+/* ── page sheets and notes ──────────────────────────────────── */
+
+html .notebook-body .design,
+html .notebook-body .shop-wrap,
+html .notebook-body .order-wrap,
+html .notebook-body .user-wrap,
+html .notebook-body .admin-dashboard,
+html .notebook-body .reviewer-panel,
+html .notebook-body .batches-page,
+html .notebook-body .orders-queue-list,
+html .notebook-body .design-new-card,
+html .notebook-body .design-edit-card,
+html .notebook-body .design-detail,
+html .notebook-body .admin-product-form,
+html .notebook-body .import-card,
+html .notebook-body .ship-request__page,
+html .notebook-body .ship-request-card,
+html .notebook-body .settings {
+    background: var(--card) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: var(--sheet-radius) !important;
+    box-shadow: var(--sheet-shadow);
+    color: var(--ink);
+    width: min(680px, calc(100% - 2rem));
+    max-width: 680px;
+    height: auto !important;
+    min-height: 320px;
+    margin: 1.5rem auto 2.5rem;
+    padding: 1.5rem 1.25rem;
+}
+
+html .admin-dashboard,
+html .design,
+html .shop-wrap,
+html .order-wrap,
+html .user-wrap,
+html .reviewer-panel,
+html .batches-page,
+html .orders-queue-list {
+    margin-top: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+html .notebook-body .panel,
+html .notebook-body .summary-card,
+html .notebook-body .product-card,
+html .notebook-body .design-item,
+html .notebook-body .ship-card,
+html .notebook-body .order,
+html .notebook-body .batch,
+html .notebook-body .order-show-info,
+html .notebook-body .order-preview-side,
+html .notebook-body .order-form-side .form-card,
+html .notebook-body .form-card,
+html .notebook-body .brand-card,
+html .notebook-body .ship-request-card__info {
+    background: var(--surface) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: var(--card-radius) !important;
+    box-shadow: var(--card-shadow);
+    color: var(--ink);
+}
+
+html .notebook-body .form-card {
+    background: var(--card) !important;
+    border-style: dashed !important;
+    box-shadow: 3px 4px 0 rgba(36, 29, 22, 0.12);
+}
+
+html .notebook-body .summary-card:nth-child(3n + 1),
+html .notebook-body .product-card:nth-child(3n + 1),
+html .notebook-body .design-item:nth-child(odd),
+html .notebook-body .order:nth-child(odd),
+html .notebook-body .batch:nth-child(odd) {
+    background: var(--note-soft-yellow) !important;
+}
+
+html .notebook-body .summary-card:nth-child(3n + 2),
+html .notebook-body .product-card:nth-child(3n + 2),
+html .notebook-body .design-item:nth-child(even),
+html .notebook-body .order:nth-child(even),
+html .notebook-body .batch:nth-child(even) {
+    background: var(--note-soft-blue) !important;
+}
+
+html .notebook-body .summary-card:nth-child(3n + 3),
+html .notebook-body .product-card:nth-child(3n + 3) {
+    background: var(--note-soft-pink) !important;
+}
+
+html .notebook-body .summary-card,
+html .notebook-body .product-card,
+html .notebook-body .design-item,
+html .notebook-body .ship-card,
+html .notebook-body .order,
+html .notebook-body .batch {
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+html .notebook-body .summary-card:nth-child(odd),
+html .notebook-body .product-card:nth-child(odd),
+html .notebook-body .design-item:nth-child(3n + 1),
+html .notebook-body .order:nth-child(3n + 2),
+html .notebook-body .batch:nth-child(3n + 2) {
+    transform: rotate(-0.5deg);
+}
+
+html .notebook-body .summary-card:nth-child(even),
+html .notebook-body .product-card:nth-child(even),
+html .notebook-body .design-item:nth-child(3n + 2),
+html .notebook-body .order:nth-child(3n + 1),
+html .notebook-body .batch:nth-child(3n + 1) {
+    transform: rotate(0.45deg);
+}
+
+html .notebook-body .summary-card:hover,
+html .notebook-body .product-card:hover,
+html .notebook-body .design-item:hover,
+html .notebook-body .ship-card:hover,
+html .notebook-body .order:hover,
+html .notebook-body .batch:hover {
+    transform: rotate(0deg) translateY(-3px);
+    box-shadow: 5px 7px 0 rgba(36, 29, 22, 0.18);
+}
+
+html .notebook-body .design-item .design-preview {
+    background: var(--card);
+    border: 2px dashed var(--brand-border);
+    border-radius: var(--card-radius);
+}
+
+html .notebook-body .design-preview,
+html .notebook-body .product-card .product-image,
+html .notebook-body .design-image-preview,
+html .notebook-body .order-show-image,
+html .notebook-body .order-thumb {
+    border-color: var(--ink);
+}
+
+html .notebook-body .order-header,
+html .notebook-body .shop-header::after,
+html .notebook-body .design-heading-actions,
+html .notebook-body .devlogs-header,
+html .notebook-body .dashboard-header {
+    border-color: var(--brand-border) !important;
+}
+
+html .notebook-body .shop-header h1,
+html .notebook-body .order-header h1,
+html .notebook-body .dashboard-header h1,
+html .notebook-body .reviewer-panel__title,
+html .notebook-body .design-heading-actions h1,
+html .notebook-body .batches-header h1 {
+    color: var(--ink);
+    font-family: var(--display-font) !important;
+}
+
+html .notebook-body .shop-wrap,
+html .notebook-body .order-wrap,
+html .notebook-body .user-wrap,
+html .notebook-body .admin-dashboard,
+html .notebook-body .design,
+html .notebook-body .batches-page,
+html .notebook-body .orders-queue-list {
+    width: min(1120px, calc(100% - 2rem));
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: clamp(1.1rem, 3vw, 2rem);
+}
+
+html .notebook-body .design-detail {
+    width: min(1060px, calc(100% - 2rem));
+    max-width: 1060px;
+    margin: 2rem auto;
+}
+
+html .notebook-body .reviewer-panel {
+    width: min(900px, calc(100% - 2rem));
+    max-width: 900px;
+    padding: clamp(1rem, 3vw, 1.8rem);
+}
+
+html .notebook-body .admin-dashboard {
+    width: min(1120px, calc(100% - 2rem));
+    max-width: 1120px;
+}
+
+html .notebook-body .ship-request__page {
+    width: min(1040px, calc(100% - 2rem));
+    max-width: 1040px;
+    margin: 1.5rem auto;
+    padding: clamp(1rem, 3vw, 2rem);
+}
+
+html .notebook-body .design-new-card,
+html .notebook-body .design-edit-card {
+    width: min(760px, calc(100% - 2rem));
+    max-width: 760px;
+}
+
+html .notebook-body .import-card {
+    width: min(1200px, calc(100% - 2rem));
+    max-width: 1200px;
+}
+
+html .notebook-body .ship-request-card {
+    width: min(1040px, calc(100% - 2rem));
+    max-width: 1040px;
+}
+
+/* ── alignment helpers: content sits right of the red margin ── */
+
+html .notebook-body .form-card,
+html .notebook-body .design-new-page,
+html .notebook-body .design-edit-page {
+    max-width: 900px;
+    margin-inline: auto;
+}
+
+/* ── inputs ─────────────────────────────────────────────────── */
+
+html .notebook-body input[type="text"],
+html .notebook-body input[type="email"],
+html .notebook-body input[type="number"],
+html .notebook-body input[type="url"],
+html .notebook-body input[type="search"],
+html .notebook-body input[type="password"],
+html .notebook-body input[type="date"],
+html .notebook-body input[type="file"],
+html .notebook-body textarea,
+html .notebook-body select {
+    font-family: var(--body-font) !important;
+    font-size: 1.02rem !important;
+    color: var(--ink) !important;
+    background-color: var(--surface) !important;
+    border: 1.5px solid var(--brand-border) !important;
+    border-radius: 10px 7px 12px 8px / 8px 12px 7px 10px !important;
+    padding: 0.55rem 0.75rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+html .notebook-body input::placeholder,
+html .notebook-body textarea::placeholder {
+    color: var(--brand-text-muted);
+    opacity: 0.9;
+}
+
+html .notebook-body input[type="text"]:focus,
+html .notebook-body input[type="email"]:focus,
+html .notebook-body input[type="number"]:focus,
+html .notebook-body input[type="url"]:focus,
+html .notebook-body input[type="search"]:focus,
+html .notebook-body input[type="password"]:focus,
+html .notebook-body input[type="date"]:focus,
+html .notebook-body textarea:focus,
+html .notebook-body select:focus {
+    outline: 2px dashed var(--red-pen);
+    outline-offset: 2px;
+    border-color: var(--ink) !important;
+}
+
+html .notebook-body input[type="checkbox"],
+html .notebook-body input[type="radio"] {
+    accent-color: var(--thread-teal);
+}
+
+html .notebook-body .button-primary,
+html .notebook-body .button-secondary,
+html .notebook-body .btn-primary,
+html .notebook-body .btn-secondary {
+    font-family: var(--hand-font);
+    font-size: 1.1rem;
+}
+
+html .notebook-body .btn,
+html .notebook-body .button-primary,
+html .notebook-body .button-secondary,
+html .notebook-body .btn-primary,
+html .notebook-body .btn-secondary,
+html .notebook-body .btn-tertiary {
+    text-decoration: none;
+}
+
+html .notebook-body .btn:focus-visible,
+html .notebook-body .button-primary:focus-visible,
+html .notebook-body .button-secondary:focus-visible,
+html .notebook-body .btn-primary:focus-visible,
+html .notebook-body .btn-secondary:focus-visible {
+    outline: 3px dashed var(--red-pen);
+    outline-offset: 3px;
+}
+
+/* dashboards / admin links that were plain coloured chips */
+html .notebook-body .summary-link,
+html .notebook-body .action-buttons a,
+html .notebook-body .dashboard-link,
+html .notebook-body .cta,
+html .notebook-body .open-link,
+html .notebook-body .reviewer-panel .btn--primary,
+html .notebook-body .ship-card__actions .btn,
+html .notebook-body .orders-queue-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: var(--hand-font) !important;
+    font-size: 1.05rem !important;
+    font-weight: 400 !important;
+    text-decoration: none;
+    color: var(--doodle-ink) !important;
+    background: var(--note-yellow) !important;
+    border: 2px solid var(--doodle-ink) !important;
+    border-radius: 10px 6px 12px 7px / 7px 12px 6px 10px !important;
+    box-shadow: 2px 3px 0 rgba(36, 29, 22, 0.22) !important;
+    padding: 0.4rem 0.85rem !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+html .notebook-body .cta {
+    width: 100%;
+    margin-top: 14px;
+    background: var(--doodle-ink) !important;
+    color: var(--doodle-paper) !important;
+    border-color: var(--doodle-ink) !important;
+    padding: 0.55rem 0.9rem !important;
+}
+
+html .notebook-body .summary-link:hover,
+html .notebook-body .action-buttons a:hover,
+html .notebook-body .dashboard-link:hover,
+html .notebook-body .cta:hover,
+html .notebook-body .reviewer-panel .btn--primary:hover,
+html .notebook-body .ship-card__actions .btn:hover,
+html .notebook-body .orders-queue-nav a:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 4px 5px 0 rgba(36, 29, 22, 0.22) !important;
+    background: var(--note-yellow-hover) !important;
+    color: var(--doodle-ink) !important;
+}
+
+html .notebook-body .cta:hover {
+    background: var(--red-pen) !important;
+    color: var(--bg) !important;
+}
+
+html .notebook-body .action-buttons a.delete {
+    background: var(--note-pink) !important;
+    color: var(--doodle-ink) !important;
+}
+
+html .notebook-body .action-buttons a.delete:hover {
+    background: var(--note-pink-hover) !important;
+}
+
+/* ── chips, stamps, pills ───────────────────────────────────── */
+
+html .notebook-body .chip,
+html .notebook-body .rsvp-tag,
+html .notebook-body .order-status,
+html .notebook-body .ship-card__stamp,
+html .notebook-body .batch-status {
+    font-family: var(--utility-font);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--doodle-ink);
+    background: var(--note-yellow);
+    border: 2px solid var(--ink);
+    border-radius: 10px 6px 11px 7px / 7px 11px 6px 10px;
+    box-shadow: 2px 2px 0 rgba(36, 29, 22, 0.16);
+    padding: 0.28rem 0.6rem;
+}
+
+html .notebook-body .chip {
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--brand-text-secondary);
+}
+
+html .notebook-body .chip:hover {
+    background: var(--note-yellow);
+    color: var(--doodle-ink);
+    transform: rotate(-1deg);
+}
+
+html .notebook-body .chip.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+}
+
+html .notebook-body .stamp-badge {
+    font-family: var(--display-font);
+    border-radius: 6px 4px 7px 5px;
+}
+
+html .notebook-body .receipt-item {
+    border-bottom: 2px dashed var(--brand-border);
+}
+
+html .notebook-body .receipt-body p {
+    font-family: var(--body-font);
+    font-size: 1.02rem;
+}
+
+html .notebook-body .receipt-body time {
+    font-family: var(--utility-font);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand-text-muted);
+}
+
+html .notebook-body .mark-read {
+    font-family: var(--hand-font);
+    font-size: 1rem;
+    color: var(--red-pen);
+}
+
+html .notebook-body .bell-row {
+    gap: 0.75rem;
+}
+
+html .notebook-body .notification-count-bubble {
+    background: var(--red-pen);
+    color: var(--bg);
+    font-family: var(--utility-font);
+    font-size: 0.7rem;
+    border-radius: 9px 5px 10px 6px;
+    padding: 2px 6px;
+}
+
+/* ── tables ─────────────────────────────────────────────────── */
+
+html .notebook-body table {
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    font-family: var(--body-font) !important;
+    color: var(--ink);
+}
+
+html .notebook-body th {
+    font-family: var(--utility-font) !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--doodle-ink) !important;
+    background: var(--note-yellow) !important;
+    border: 1.5px solid var(--doodle-ink) !important;
+    border-style: solid !important;
+    padding: 0.5rem 0.65rem !important;
+}
+
+html .notebook-body td {
+    font-family: var(--body-font) !important;
+    font-size: 0.96rem !important;
+    color: var(--ink) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1.5px dashed var(--brand-border) !important;
+    padding: 0.5rem 0.65rem !important;
+}
+
+html .notebook-body .user-table td,
+html .notebook-body .rsvp-table td {
+    background: transparent !important;
+}
+
+html .notebook-body .user-table,
+html .notebook-body .rsvp-table {
+    margin-inline: auto;
+    width: min(100%, 1080px);
+}
+
+/* ── flash messages ─────────────────────────────────────────── */
+
+html .notebook-body #flash-container {
+    top: 5.4rem;
+}
+
+html .notebook-body .flash-message {
+    font-family: var(--hand-font);
+    font-size: 1.15rem;
+    color: var(--doodle-ink);
+    background: var(--note-yellow);
+    border: 2px solid var(--doodle-ink);
+    border-radius: 10px 6px 12px 8px / 8px 12px 6px 10px;
+    box-shadow: 3px 4px 0 rgba(36, 29, 22, 0.25);
+}
+
+html .notebook-body .flash-message.flash-alert,
+html .notebook-body .flash-message.flash-error {
+    background: var(--note-pink);
+}
+
+html .notebook-body .flash-message.flash-notice {
+    background: var(--note-blue);
+}
+
+html .notebook-body .flash-message.flash-success {
+    background: var(--note-soft-green);
+}
+
+html .notebook-body .flash-message.flash-warning {
+    background: var(--note-yellow);
+}
+
+/* ── todo popup ─────────────────────────────────────────────── */
+
+html .notebook-body .todo-overlay {
+    background: rgba(36, 29, 22, 0.45);
+}
+
+html .notebook-body .todo_section {
+    background: var(--note-yellow);
+    color: var(--doodle-ink);
+    font-family: var(--body-font);
+    border: 3px solid var(--doodle-ink);
+    border-radius: var(--sheet-radius);
+    box-shadow: 8px 9px 0 rgba(36, 29, 22, 0.3);
+    padding: 1.5rem;
+}
+
+html .notebook-body .todo_section h3 {
+    font-family: var(--display-font);
+    color: var(--doodle-ink);
+    font-size: 1.7rem;
+}
+
+html .notebook-body .todo_section p {
+    color: #4b4133;
+    font-size: 1.05rem;
+}
+
+/* ── reviewer / admin / fulfilment shared bits ──────────────── */
+
+html .notebook-body .reviewer-panel__header {
+    border-bottom: 2px dashed var(--brand-border);
+}
+
+html .notebook-body .reviewer-panel__count {
+    background: var(--note-yellow);
+    color: var(--doodle-ink);
+    border: 2px solid var(--doodle-ink);
+    border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+    font-family: var(--display-font);
+    box-shadow: 2px 3px 0 rgba(36, 29, 22, 0.18);
+}
+
+html .notebook-body .reviewer-panel__empty {
+    background: var(--surface);
+    border: 2px dashed var(--ink);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+}
+
+html .notebook-body .ship-card {
+    border-left: 8px solid var(--note-yellow) !important;
+}
+
+html .notebook-body .summary-list .summary-row {
+    border-bottom: 1.5px dashed var(--brand-border);
+}
+
+html .notebook-body .summary-row dt {
+    font-family: var(--hand-font);
+    font-size: 1.05rem;
+    color: var(--brand-text-secondary);
+}
+
+html .notebook-body .summary-row dd {
+    font-family: var(--display-font);
+    font-size: 1.45rem;
+}
+
+html .notebook-body .design-time {
+    background: var(--surface) !important;
+    border: 2px dashed var(--ink);
+    border-radius: var(--card-radius);
+    font-family: var(--display-font);
+}
+
+html .notebook-body .admin-dashboard .summary-card:nth-child(1) {
+    background: var(--note-soft-yellow) !important;
+}
+
+html .notebook-body .admin-dashboard .summary-card:nth-child(2) {
+    background: var(--note-soft-blue) !important;
+}
+
+html .notebook-body .admin-dashboard .summary-card:nth-child(3) {
+    background: var(--note-soft-pink) !important;
+}
+
+/* order / shop / design small overrides */
+
+html .notebook-body .order-product-summary {
+    background: var(--card);
+    border: 1.5px dashed var(--ink);
+    border-radius: var(--card-radius);
+}
+
+html .notebook-body .order-header-index {
+    border-bottom: 2px dashed var(--brand-border);
+}
+
+html .notebook-body .product-info .product-name {
+    font-family: var(--body-font);
+    font-size: 1.15rem;
+    color: var(--ink);
+}
+
+html .notebook-body .product-info .product-description {
+    font-family: var(--body-font);
+    font-size: 1.02rem;
+    color: var(--ink-soft);
+}
+
+html .notebook-body .product-info .product-cost {
+    color: var(--brand-text-secondary);
+}
+
+html .notebook-body .product-info .product-cost b {
+    color: var(--red-pen);
+    font-family: var(--display-font);
+}
+
+html .notebook-body .shop-header h1 {
+    margin-left: 0;
+}
+
+html .notebook-body .design-form .field label,
+html .notebook-body .design-form .field .field-label {
+    font-family: var(--hand-font) !important;
+    font-size: 1.08rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-weight: 400;
+}
+
+html .notebook-body .design-form .field input[type="file"]::file-selector-button {
+    font-family: var(--hand-font);
+}
+
+html .notebook-body .empty-state,
+html .notebook-body .empty-shop {
+    font-family: var(--hand-font);
+    color: var(--brand-text-secondary);
+    text-align: center;
+    padding: 1.5rem;
+}
+
+/* ── RSVP & public pages ────────────────────────────────────── */
+
+html .rsvp-card {
+    background: var(--note-pink) !important;
+    color: var(--doodle-ink) !important;
+    border: 3px solid var(--doodle-ink) !important;
+    border-radius: 6px 8px 16px 10px / 8px 10px 20px 8px !important;
+    box-shadow: 8px 10px 0 rgba(36, 29, 22, 0.22) !important;
+    transform: rotate(-0.7deg);
+    font-family: var(--body-font);
+}
+
+html .rsvp-card .rsvp-title {
+    font-family: var(--wordmark-font) !important;
+    color: var(--doodle-ink);
+}
+
+html .rsvp-card .rsvp-subtitle {
+    color: #3f342b;
+}
+
+html .rsvp-card .rsvp-tag {
+    background: var(--note-blue);
+    color: var(--doodle-ink);
+    border-color: var(--doodle-ink);
+}
+
+html .rsvp-card .rsvp-btn,
+html .rsvp-btn,
+html #btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--hand-font) !important;
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--doodle-ink) !important;
+    background: var(--note-yellow) !important;
+    border: 2px solid var(--doodle-ink) !important;
+    border-radius: 10px 6px 12px 7px / 7px 12px 6px 10px !important;
+    box-shadow: 3px 4px 0 rgba(36, 29, 22, 0.25) !important;
+    padding: 0.55rem 1.1rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+html .rsvp-card .rsvp-btn:hover,
+html .rsvp-btn:hover,
+html #btn:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 5px 6px 0 rgba(36, 29, 22, 0.25) !important;
+    background: var(--note-yellow-hover) !important;
+}
+
+html .rsvp-card .rsvp-btn.primary,
+html .rsvp-btn.primary {
+    background: var(--doodle-ink) !important;
+    color: var(--doodle-paper) !important;
+    border-color: var(--doodle-ink) !important;
+}
+
+html .rsvp-card .rsvp-btn.primary:hover,
+html .rsvp-btn.primary:hover {
+    background: var(--red-pen) !important;
+    color: var(--bg) !important;
+}
+
+html .rsvp-card .rsvp-meta {
+    font-family: var(--utility-font);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red-pen);
+}
+
+html .rsvp-card ~ * .rsvp-btn,
+html .rsvp-actions .rsvp-btn {
+    box-shadow: 3px 4px 0 rgba(36, 29, 22, 0.25) !important;
+}
+
+html .page-shell {
+    background: transparent !important;
+    background-image: none !important;
+    font-family: var(--body-font);
+    color: var(--ink);
+}
+
+html .page-shell .box {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: var(--sheet-radius);
+    box-shadow: var(--sheet-shadow);
+    font-family: var(--body-font);
+}
+
+html .page-shell .box h1 {
+    font-family: var(--display-font) !important;
+}
+
+html .page-shell .btn {
+    font-family: var(--hand-font);
+}
+
+/* FAQ blocks on the landing side */
+html .faq-header {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 12px 8px 14px 9px / 9px 14px 8px 12px;
+    box-shadow: 2px 3px 0 rgba(36, 29, 22, 0.16);
+    margin-bottom: 0.35rem;
+}
+
+html .faq-header:hover {
+    background: var(--note-yellow);
+}
+
+html .faq-header h3 {
+    font-family: var(--body-font);
+    font-weight: 700;
+    color: var(--ink);
+}
+
+html .faq-header:hover h3,
+html .faq-item.open .faq-header h3 {
+    color: var(--doodle-ink);
+}
+
+html .faq-content {
+    background: transparent;
+}
+
+html .faq-content p {
+    font-family: var(--body-font);
+    color: var(--brand-text-secondary);
+}
+
+html .faq-item::before,
+html .faq-header::before {
+    display: none;
+}
+
+/* ── utility: hand-drawn tape for sheets ────────────────────── */
+
+html .notebook-body .paper-tape::before,
+html .notebook-body .paper-tape::after {
+    content: "";
+    position: absolute;
+    top: -14px;
+    width: 76px;
+    height: 24px;
+    background: rgba(255, 230, 109, 0.8);
+    border-left: 1px dashed rgba(36, 29, 22, 0.25);
+    border-right: 1px dashed rgba(36, 29, 22, 0.25);
+    transform: rotate(-3deg);
+    z-index: 3;
+}
+
+html .notebook-body .paper-tape::before {
+    left: 18px;
+}
+
+html .notebook-body .paper-tape::after {
+    right: 18px;
+    background: rgba(255, 200, 221, 0.85);
+    transform: rotate(3deg);
+}
+
+/* ── dark-mode refinements ──────────────────────────────────── */
+
+@media (prefers-color-scheme: dark) {
+    html .blank-note,
+    html .blank-note-title,
+    html .blank-note-text,
+    html .blank-note code {
+        color: var(--doodle-ink) !important;
+    }
+
+    html .faq-item.open .faq-header,
+    html .faq-header:hover {
+        background: var(--note-yellow);
+    }
+
+    html .faq-header:hover .faq-arrow::after,
+    html .faq-item.open .faq-header .faq-arrow::after {
+        border-right-color: var(--doodle-ink);
+        border-top-color: var(--doodle-ink);
+    }
+
+    html .faq-content p {
+        color: var(--ink-soft);
+    }
+
+    html .notebook-body .tab:hover {
+        background: var(--note-yellow);
+        color: var(--doodle-ink);
+    }
+
+    html .notebook-body > header:not(.tag-header) .nav-link:hover,
+    html .notebook-body > header:not(.tag-header) .nav-link:focus-visible {
+        background: var(--note-yellow);
+        color: var(--doodle-ink);
+    }
+
+    html .notebook-body .flash-message.flash-success {
+        color: var(--ink);
+    }
+
+    html .rsvp-card .rsvp-meta {
+        color: var(--doodle-ink);
+    }
+}
+
+/* ── responsive ─────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+    html .notebook-body::before {
+        left: 16px;
+    }
+
+    html .notebook-body > header:not(.tag-header) nav {
+        padding: 0.45rem 0.65rem;
+    }
+
+    html .notebook-body > header:not(.tag-header) nav > div {
+        flex-wrap: wrap;
+        justify-content: center !important;
+        gap: 0.15rem !important;
+    }
+
+    html .notebook-body > header:not(.tag-header) nav > div > div {
+        position: static !important;
+        flex-wrap: wrap;
+        justify-content: center !important;
+        gap: 0.15rem !important;
+        margin: 0 !important;
+    }
+
+    html .notebook-body > header:not(.tag-header) .nav-link {
+        padding: 0.35rem 0.5rem;
+        font-size: 11px;
+    }
+
+    html .notebook-body .design-new-page,
+    html .notebook-body .design-edit-page {
+        padding-inline: 0.25rem;
+    }
+
+    html .notebook-body .tag-header .tag-left {
+        margin-left: 28px;
+        flex-wrap: wrap;
+        gap: 2px 8px;
+    }
+
+    html .notebook-body .tag-header .tagline {
+        display: none;
+    }
+
+    html .notebook-body .tag-header .tag-right {
+        gap: 8px;
+    }
+
+    html .notebook-body .tag-header .barcode {
+        display: none;
+    }
+
+    html .notebook-body .tabs {
+        padding-inline: 10px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    html .notebook-body .tab {
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html .notebook-body .summary-card,
+    html .notebook-body .product-card,
+    html .notebook-body .design-item,
+    html .notebook-body .ship-card,
+    html .notebook-body .order,
+    html .notebook-body .batch,
+    html .notebook-body .chip,
+    html .rsvp-card,
+    html .notebook-body .summary-link,
+    html .notebook-body .action-buttons a,
+    html .notebook-body .cta,
+    html .rsvp-btn {
+        transition: none !important;
+        transform: none !important;
+    }
+}
