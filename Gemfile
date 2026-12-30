@@ -7,7 +7,7 @@ gem "propshaft"
 # Use sqlite3 as the database for Active Record
 # gem "sqlite3", ">= 2.1"
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", ">= 7.2.1"
+gem "puma", ">= 8.1.3"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails"
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
@@ -16,7 +16,7 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
-gem "omniauth"
+gem "omniauth", ">= 2.4.3"
 gem "omniauth-oauth2"
 gem "csv"
 
@@ -27,21 +27,24 @@ gem "redcarpet"
 gem "ruby-vips"
 
 # Security fixes for dependencies
-gem "addressable", ">= 2.9.0"
+gem "action_text-trix", ">= 2.1.20"
+gem "addressable", ">= 2.10.0"
 gem "concurrent-ruby", ">= 1.3.7"
-gem "crass", ">= 1.0.7"
+gem "crass", ">= 1.0.10"
 gem "erb", ">= 6.0.4"
 gem "faraday", ">= 2.14.3"
 gem "json", ">= 2.21.2"
-gem "jwt", ">= 3.2.0"
+gem "jwt", ">= 3.3.1"
 gem "loofah", ">= 2.25.2"
 gem "net-imap", ">= 0.6.4"
-gem "nokogiri", ">= 1.19.4"
+gem "nokogiri", ">= 1.19.8"
 gem "oauth2", ">= 2.0.22"
 gem "rack", ">= 3.2.6"
 gem "rack-session", ">= 2.1.2"
 gem "rails-html-sanitizer", ">= 1.7.1"
-gem "websocket-driver", ">= 0.8.2"
+gem "rdoc", ">= 8.2.0"
+gem "rubyzip", ">= 3.9.0"
+gem "websocket-driver", ">= 0.9.2"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -56,16 +59,16 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "solid_queue"
 
 # Reduces boot times through caching; required in config/boot.rb
-gem "bootsnap", require: false
+gem "bootsnap", ">= 1.27.1", require: false
 
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
-gem "kamal", require: false
+gem "kamal", ">= 2.13.0", require: false
 
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0", ">= 2.0.3"
 
 # S3-compatible object storage for Active Storage, used to reach Cloudflare R2.
 gem "aws-sdk-s3", "~> 1.245"
